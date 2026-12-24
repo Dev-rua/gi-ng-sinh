@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>✦ Đêm Giáng sinh ✦</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body class="sky-midnight">
+  <!-- Full-viewport Three.js WebGL Stage -->
+  <canvas id="webgl-canvas" aria-label="3D Christmas interactive scene"></canvas>
+
+  <!-- Phase 1: Intro / Permission Screen -->
+  <main id="intro-screen" class="intro-screen" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-stack">
+      <!-- Top spacer leaves clear viewing frame for the WebGL ice-blue crystalline snowflake -->
+      <div class="snowflake-stage-spacer" aria-hidden="true"></div>
+
+      <h1 id="intro-title" class="intro-title"></h1>
+
+      <!-- Prominent Notice Banner -->
+      <div id="intro-notice" class="notice-banner" role="alert">
+        <span class="notice-icon" aria-hidden="true">⚠️</span>
+        <span id="intro-notice-text" class="notice-text"></span>
+      </div>
+
+      <!-- Frosted Glass Permission Modal -->
+      <section class="glass-modal">
+        <div class="toggle-list">
+          <label class="toggle-row" for="toggle-camera">
+            <span class="toggle-meta">
+              <span class="toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 7l-7 5 7 5V7z" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+              </span>
+              <span class="toggle-copy">
+                <span id="label-camera" class="toggle-label"></span>
+                <span id="sub-camera" class="toggle-sub"></span>
+              </span>
+            </span>
+            <span class="pill-switch">
+              <input type="checkbox" id="toggle-camera" checked />
+              <span class="pill-slider"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row" for="toggle-music">
+            <span class="toggle-meta">
+              <span class="toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+              </span>
+              <span class="toggle-copy">
+                <span id="label-music" class="toggle-label"></span>
+                <span id="sub-music" class="toggle-sub"></span>
+              </span>
+            </span>
+            <span class="pill-switch">
+              <input type="checkbox" id="toggle-music" checked />
+              <span class="pill-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <p id="intro-privacy" class="privacy-note"></p>
+
+        <button id="btn-start" type="button" class="btn-primary"></button>
+        <button id="btn-skip" type="button" class="btn-skip"></button>
+      </section>
+    </div>
+  </main>
+
+  <!-- Top-Left HUD (Visible after starting) -->
+  <aside id="hud" class="hud hidden" aria-label="Điều khiển nhanh">
+    <div class="hud-buttons">
+      <button id="btn-music" type="button" class="hud-circle-btn" aria-label="Bật hoặc tắt nhạc" title="Bật/Tắt nhạc (M)">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <span id="music-indicator" class="status-dot active" aria-hidden="true"></span>
+      </button>
+
+      <button id="btn-help" type="button" class="hud-circle-btn" aria-label="Hướng dẫn cử chỉ" title="Hướng dẫn cử chỉ (H)">
+        <span class="help-q">?</span>
+      </button>
+    </div>
+
+    <!-- Mirrored Webcam Preview + Full Action Caption Below (shown when camera enabled) -->
+    <div id="webcam-wrap" class="webcam-wrap hidden">
+      <div id="webcam-box" class="webcam-box">
+        <video id="webcam-video" class="webcam-video" autoplay playsinline muted></video>
+      </div>
+      <div id="webcam-status" class="webcam-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Dismissible Reminder Badge (shown when camera or music skipped) -->
+    <div id="skip-reminder" class="skip-reminder hidden" role="status">
+      <span id="skip-reminder-text"></span>
+      <button id="btn-dismiss-reminder" type="button" class="reminder-close" aria-label="Đóng nhắc nhở">×</button>
+    </div>
+  </aside>
+
+  <!-- Hand Gesture Guide Popup Modal -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="help-card">
+      <header class="help-header">
+        <h2 id="help-modal-title" class="help-title"></h2>
+        <button id="btn-close-help" type="button" class="help-close" aria-label="Đóng hướng dẫn">×</button>
+      </header>
+      <ul id="help-list" class="help-list"></ul>
+    </div>
+  </div>
+
+  <!-- Placeholders for Phase 3 (Portrait & Card) and Phase 4 (3D Heart Text) -->
+  <section id="card-layer" class="card-layer hidden" aria-live="polite"></section>
+  <div id="heart-text-layer" class="heart-text-layer hidden" aria-hidden="true"></div>
+
+  <!-- Bottom-Right Fallback Controls Toolbar Shell -->
+  <nav id="fallback-toolbar" class="fallback-toolbar hidden" aria-label="Điều khiển thay thế">
+    <button id="fb-ok" type="button" class="fb-btn"></button>
+    <button id="fb-peace" type="button" class="fb-btn"></button>
+    <button id="fb-heart" type="button" class="fb-btn"></button>
+    <span id="fb-drag-hint" class="fb-hint"></span>
+  </nav>
+
+  <!-- Background Music Element -->
+  <audio id="bgm-audio" loop preload="auto"></audio>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
